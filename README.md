@@ -86,11 +86,18 @@ uv sync
 ### Run the benchmark runner
 
 ```bash
-# Fast mode (3 free-tier models, MajorityVote, 1 deliberation round)
-uv run python experiments/run.py configs/experiment/fast.yaml
+cp .env.example .env    # MLflow setting, and API keys for hosted models
+
+# Local models, free (needs Ollama running)
+ollama pull qwen3:0.6b
+ollama pull deepseek-r1:1.5b
+uv run python experiments/run.py --config configs/experiment/ollama.yaml
+
+# Fast mode (3 paid models through OpenRouter, MetaJudge, 1 deliberation round)
+uv run python experiments/run.py --config configs/experiment/fast.yaml
 
 # Custom experiment
-uv run python experiments/run.py configs/experiment/my_experiment.yaml
+uv run python experiments/run.py --config configs/experiment/my_experiment.yaml
 ```
 
 ### YAML config shape
