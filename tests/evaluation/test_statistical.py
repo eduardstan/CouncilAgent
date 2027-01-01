@@ -154,13 +154,17 @@ class TestAIPWEstimator:
 
 class TestMixedEffectsModel:
     def _make_data(self) -> list[ObservationRow]:
+        # The spread within each cell matters: an exact fit leaves zero residual, and
+        # whether the likelihood then takes log(0) depends on the processor's rounding.
         rows = []
         for config in ["council", "baseline"]:
             for domain in ["math", "factual"]:
-                for _ in range(5):
+                for spread in [-0.1, -0.05, 0.0, 0.05, 0.1]:
                     rows.append(
                         ObservationRow(
-                            accuracy=0.8 if config == "council" else 0.6,
+                            accuracy=(0.8 if config == "council" else 0.6)
+                            + (0.1 if domain == "math" else -0.1)
+                            + spread,
                             config_hash=config,
                             domain=domain,
                         )
@@ -173,7 +177,7 @@ class TestMixedEffectsModel:
         data = self._make_data()
         model = MixedEffectsModel()
         result = model.fit(data)
-        assert isinstance(result.fixed_effects, dict)
+        assert result.fixed_effects["C(config_hash)[T.council]"] == pytest.approx(0.2)
         assert isinstance(result.random_effects, dict)
         assert isinstance(result.aic, float)
 
